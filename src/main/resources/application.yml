@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  threads:
+    virtual:
+      enabled: true        # Java 21 virtual threads: blocking image work without a thread pool to tune
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  vips-binary: vips           # path to the libvips CLI; "vips" if it's on PATH
+  max-input-bytes: 15728640   # 15 MB hard cap on input size (upload or fetched URL)
+  max-dimension: 5000         # reject absurd output dimensions (DoS / OOM guard)
+  min-dimension: 1
+  process-timeout-seconds: 20 # kill a vips call that hangs
+  concurrency-permits: 4      # max simultaneous heavy image ops (protects the box)
+  acquire-timeout-seconds: 10 # how long a request waits for a free slot before 503
+
+  # --- Auth: clients send one of these keys in the X-API-Key header ---
+  api-keys:
+    - key: demo-free-key-change-me
+      plan: free
+      monthly-limit: 500
